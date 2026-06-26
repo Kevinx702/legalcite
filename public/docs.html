@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LegalCite — API & MCP docs</title>
+<meta name="description" content="LegalCite docs — verify legal case citations against real court records. REST API and MCP server reference.">
+<link rel="canonical" href="https://legalcite-one.vercel.app/docs.html">
+<style>
+  body{font:16px/1.65 system-ui,-apple-system,sans-serif;margin:0;color:#10203a;background:#f8fafc}
+  .wrap{max-width:780px;margin:0 auto;padding:0 22px}
+  header{padding:48px 0 8px}h1{font-size:2rem;margin:0 0 8px}
+  a{color:#11489c}section{padding:26px 0;border-top:1px solid #e3e8f0}
+  h2{font-size:1.3rem}h3{font-size:1.05rem;margin-bottom:6px}
+  code{background:#eef1f6;padding:2px 6px;border-radius:5px;font-size:.92em;font-family:ui-monospace,Menlo,monospace}
+  pre{background:#10203a;color:#e8eeff;padding:16px;border-radius:10px;overflow-x:auto;font-size:.85rem;font-family:ui-monospace,Menlo,monospace}
+  table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid #e3e8f0;padding:8px 10px;text-align:left}
+  footer{padding:36px 0 60px;color:#54627a;font-size:.9rem;border-top:1px solid #e3e8f0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>LegalCite docs</h1><p><a href="/">← home</a> · verify legal case citations against real court records.</p></header>
+
+<section>
+  <h2>REST API</h2>
+  <h3>GET /api/verify</h3>
+  <p>Pass <code>?text=</code> (a paragraph) or <code>?citation=</code> (a single cite). Also accepts <code>POST</code> with a JSON body <code>{ "text": "..." }</code>.</p>
+  <pre>curl "https://legalcite-one.vercel.app/api/verify?text=Roe%20v.%20Wade,%20410%20U.S.%20113%20and%20999%20U.S.%209999"</pre>
+  <h3>Response</h3>
+  <pre>{
+  "input": "Roe v. Wade, 410 U.S. 113 and 999 U.S. 9999",
+  "count": 2,
+  "summary": { "total": 2, "real": 1, "not_found": 1, "mismatch": 0 },
+  "citations": [
+    { "citation": "410 U.S. 113", "verdict": "real",
+      "case_name": "Roe v. Wade", "case_name_in_text": "Roe v. Wade",
+      "court": null, "year": null,
+      "url": "https://www.courtlistener.com/opinion/108713/roe-v-wade/" },
+    { "citation": "999 U.S. 9999", "verdict": "not-found",
+      "case_name": null, "url": "https://www.courtlistener.com/c/U.S./999/9999/" }
+  ],
+  "disclaimer": "LegalCite verifies whether a citation exists ... not legal advice.",
+  "source": "courtlistener-finder"
+}</pre>
+  <h3>Verdicts</h3>
+  <table>
+    <tr><th>verdict</th><th>meaning</th></tr>
+    <tr><td><code>real</code></td><td>The case exists in court records and (if a name was given) it matches.</td></tr>
+    <tr><td><code>not-found</code></td><td>No such case — likely hallucinated/fabricated. Do not rely on it.</td></tr>
+    <tr><td><code>mismatch</code></td><td>The citation resolves, but the case name in your text is wrong.</td></tr>
+    <tr><td><code>ambiguous</code></td><td>(token mode) Multiple cases match this citation.</td></tr>
+  </table>
+  <h3>Rate limits</h3>
+  <p>Free: 20 checks/day by IP. Pro: 2,000/day — send your key as <code>X-API-Key: lk_…</code> (or <code>?key=</code>). Headers: <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code>.</p>
+</section>
+
+<section>
+  <h2>MCP server</h2>
+  <p>One tool: <code>verify_citations(text)</code>. Add to any MCP client:</p>
+  <pre>{
+  "mcpServers": {
+    "legalcite": {
+      "command": "npx",
+      "args": ["-y", "legalcite-mcp"],
+      "env": { "LEGALCITE_API_KEY": "lk_… (optional, Pro)" }
+    }
+  }
+}</pre>
+  <p>Or run locally: <code>node mcp/server.js</code>. Set <code>LEGALCITE_BASE</code> to point at a different deployment.</p>
+</section>
+
+<section>
+  <h2>Data &amp; limits</h2>
+  <p>Records from <a href="https://www.courtlistener.com">CourtListener</a> (Free Law Project). LegalCite detects U.S. case citations by reporter pattern (U.S., S. Ct., F./F.2d/F.3d/F.4th, F. Supp., regional reporters, etc.) and resolves each against real records. It verifies <strong>existence and metadata</strong>, not legal correctness or good-law status, and is <strong>not legal advice</strong>.</p>
+</section>
+
+<footer><a href="/">Home</a> · <a href="/pricing.html">Pricing</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/health">Status</a></footer>
+</div>
+</body>
+</html>

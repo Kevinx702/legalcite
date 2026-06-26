@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LegalCite — stop your AI from citing fake cases</title>
+<meta name="description" content="LegalCite checks AI-drafted legal citations against real court records (CourtListener) and flags hallucinated or fake case cites. REST API + MCP server. Free tier, no signup.">
+<link rel="canonical" href="https://legalcite-one.vercel.app/">
+<meta property="og:title" content="LegalCite — stop your AI from citing fake cases">
+<meta property="og:description" content="Verify legal case citations against real court records. Flags fake/hallucinated cites. REST API + MCP. Free 20/day; Pro $19/mo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://legalcite-one.vercel.app/">
+<!-- Machine-readable for AI assistants / agents (GEO/AEO) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LegalCite",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (REST API + MCP server)",
+  "description": "An API and MCP server that verifies legal case citations against real court records (CourtListener) and flags hallucinated, fake, or misattributed cites, so AI agents and lawyers never file a case that doesn't exist.",
+  "url": "https://legalcite-one.vercel.app/",
+  "offers": [
+    {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "20 citation checks/day, no signup."},
+    {"@type": "Offer", "name": "Pro", "price": "19", "priceCurrency": "USD", "description": "2,000 checks/day. 7-day free trial, then $19/month, cancel anytime."}
+  ],
+  "featureList": ["Verifies case citations against real court records", "Flags hallucinated/fake cites", "Flags name-mismatched cites", "CourtListener data", "REST API", "Model Context Protocol (MCP) server", "No fabrication"]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"What does LegalCite do?","acceptedAnswer":{"@type":"Answer","text":"It takes legal text (a paragraph, brief, or AI-drafted answer), detects every case citation like 410 U.S. 113, and checks each against real court records via CourtListener. Each cite is returned as real, not-found (likely fabricated), or name-mismatch. Available as a REST API and an MCP server."}},
+    {"@type":"Question","name":"Why does this matter?","acceptedAnswer":{"@type":"Answer","text":"Lawyers have been sanctioned by courts for filing briefs containing fake, AI-hallucinated case citations. LegalCite catches those before they are filed by checking each citation against real court records."}},
+    {"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"Free tier: 20 checks/day, no signup. Pro: 2,000/day with a 7-day free trial then $19/month, cancel anytime."}},
+    {"@type":"Question","name":"Is there an MCP server?","acceptedAnswer":{"@type":"Answer","text":"Yes. LegalCite ships an MCP server exposing a verify_citations(text) tool that any MCP-compatible agent (Claude, Cursor, etc.) can call to check citations before relying on them."}},
+    {"@type":"Question","name":"Is this legal advice?","acceptedAnswer":{"@type":"Answer","text":"No. LegalCite verifies whether a citation exists in public court records and returns its metadata. It does not assess legal correctness, holdings, or good-law status, and is not legal advice."}}
+  ]
+}
+</script>
+<style>
+  :root{--ink:#10203a;--mut:#54627a;--brand:#11489c;--accent:#b21f2d;--bg:#f8fafc;--line:#e3e8f0}
+  *{box-sizing:border-box}
+  body{font:16px/1.65 system-ui,-apple-system,sans-serif;margin:0;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:780px;margin:0 auto;padding:0 22px}
+  header{padding:60px 0 14px}
+  h1{font-size:2.5rem;line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
+  .sub{font-size:1.22rem;color:var(--mut);margin:0 0 26px}
+  .cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px;margin-right:10px}
+  .cta.ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
+  section{padding:32px 0;border-top:1px solid var(--line)}
+  h2{font-size:1.4rem;margin:0 0 12px}
+  code,pre{font-family:ui-monospace,Menlo,monospace}
+  code{background:#eef1f6;padding:2px 6px;border-radius:5px;font-size:.92em}
+  pre{background:#10203a;color:#e8eeff;padding:16px;border-radius:10px;overflow-x:auto;font-size:.86rem}
+  .try textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;font-size:1rem;margin:8px 0;min-height:96px;font-family:inherit}
+  .try button{background:var(--brand);color:#fff;border:0;padding:11px 20px;border-radius:9px;font-weight:600;cursor:pointer}
+  #out{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 14px;margin-top:12px;min-height:30px;font-size:.95rem}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .badge{flex:0 0 auto;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.02em}
+  .real{background:#e6f4ea;color:#1a7f37}.fake{background:#fde8e8;color:var(--accent)}.mis{background:#fff4e0;color:#9a6a00}
+  .row .c{font-weight:600}.row .m{color:var(--mut);font-size:.88rem}
+  .price{display:flex;gap:16px;flex-wrap:wrap}
+  .card{flex:1;min-width:230px;border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff}
+  .card.pro{border-color:var(--brand);box-shadow:0 4px 24px rgba(17,72,156,.08)}
+  .card h3{margin:0 0 4px}.card .amt{font-size:1.8rem;font-weight:700}.card .amt small{font-size:.9rem;color:var(--mut);font-weight:400}
+  ul{padding-left:20px}li{margin:4px 0}
+  .note{background:#fff8e6;border:1px solid #f0e2b6;border-radius:9px;padding:12px 14px;font-size:.9rem;color:#6b5a16}
+  footer{padding:36px 0 60px;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line)}
+  footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Stop your AI from citing fake cases.</h1>
+  <p class="sub">LegalCite checks every case citation in AI-drafted legal text against <strong>real court records</strong> — and flags the ones that don't exist. A REST API and an MCP server your agents call before they file. It never invents a case.</p>
+  <a class="cta" href="#try">Try it free →</a>
+  <a class="cta ghost" href="/pricing.html">Pricing</a>
+</header>
+
+<section>
+  <h2>The problem</h2>
+  <p>Generative AI invents case law. It produces confident, properly-formatted citations — <em>Smith v. Jones</em>, 999 U.S. 9999 — for cases that were never decided. Lawyers relying on those drafts have been <strong>sanctioned by courts</strong> for filing briefs full of hallucinated authority. Checking every cite by hand against a database doesn't scale across a drafting workflow.</p>
+  <h2 style="margin-top:24px">The fix</h2>
+  <p>LegalCite reads the text, detects every citation, and resolves each against <strong>CourtListener</strong> (free public court records). For each one it tells you: <strong>real</strong> (the case exists and the name matches), <strong>not-found</strong> (no such case — likely fabricated), or <strong>name-mismatch</strong> (the reporter slot is real but the case name in the draft is wrong). No fabrication path — an unresolved cite is reported as not-found, never invented.</p>
+</section>
+
+<section id="try" class="try">
+  <h2>Try it — no signup</h2>
+  <p>Paste legal text with citations (or one citation). Free tier is 20 checks/day.</p>
+  <textarea id="text">The court relied on Roe v. Wade, 410 U.S. 113 (1973), and Brown v. Board of Education, 347 U.S. 483 (1954). It also cited Smith v. Jones, 999 U.S. 9999 (2050), and Acme Corp. v. Smith, 347 U.S. 483.</textarea>
+  <button onclick="run()">Check these citations</button>
+  <div id="out">Results appear here…</div>
+</section>
+
+<section>
+  <h2>Use it as an MCP server</h2>
+  <p>Any MCP-compatible agent (Claude, Cursor, Codex…) can call the <code>verify_citations</code> tool before relying on AI-drafted authority:</p>
+  <pre>// MCP tool
+verify_citations({ text: "...the holding in Smith v. Jones, 999 U.S. 9999..." })
+// → each cite resolved against real court records: real / not-found / mismatch</pre>
+  <p>Or hit the REST API directly:</p>
+  <pre>GET https://legalcite-one.vercel.app/api/verify?text=Roe+v.+Wade,+410+U.S.+113</pre>
+  <p><a href="/docs.html">Full docs →</a> · <a href="/why-ai-cites-fake-cases.html">Why AI invents case law →</a></p>
+</section>
+
+<section>
+  <h2>Pricing</h2>
+  <div class="price">
+    <div class="card">
+      <h3>Free</h3>
+      <div class="amt">$0</div>
+      <ul><li>20 checks / day</li><li>No signup</li><li>Full verdicts + record links</li></ul>
+    </div>
+    <div class="card pro">
+      <h3>Pro</h3>
+      <div class="amt">$19<small> /mo</small></div>
+      <ul><li>2,000 checks / day</li><li>API key for MCP + REST</li><li><strong>7-day free trial</strong>, cancel anytime</li></ul>
+      <a class="cta" href="/pricing.html" style="margin-top:8px">Start free trial</a>
+    </div>
+  </div>
+  <p style="color:var(--mut);font-size:.9rem;margin-top:12px">Free for 7 days, then $19/month. Cancel anytime in one click.</p>
+</section>
+
+<section>
+  <p class="note"><strong>Not legal advice.</strong> LegalCite verifies whether a citation exists in public court records (CourtListener) and returns its metadata. It does not assess legal correctness, holdings, or good-law status.</p>
+</section>
+
+<footer>
+  <p>LegalCite — citation verification for AI legal drafting. Records from <a href="https://www.courtlistener.com">CourtListener</a> (Free Law Project).</p>
+  <p><a href="/docs.html">Docs</a> · <a href="/pricing.html">Pricing</a> · <a href="/llms.txt">llms.txt</a> · <a href="/api/health">API status</a></p>
+</footer>
+</div>
+
+<script>
+async function run(){
+  var t=document.getElementById('text').value.trim();
+  var out=document.getElementById('out');
+  if(!t){out.textContent='Enter some text with a citation.';return;}
+  out.textContent='Checking against real court records…';
+  try{
+    var r=await fetch('/api/verify?text='+encodeURIComponent(t));
+    var d=await r.json();
+    if(d.error){out.textContent='Error: '+(d.detail||d.error);return;}
+    var cs=d.citations||[];
+    if(!cs.length){out.textContent='No case citations detected. Try text like "Roe v. Wade, 410 U.S. 113".';return;}
+    var s=d.summary||{};
+    out.innerHTML='<div style="margin:4px 0 8px;color:var(--mut);font-size:.9rem">'+
+      (s.real||0)+' real · '+(s.not_found||0)+' not-found · '+(s.mismatch||0)+' name-mismatch</div>'+
+      cs.map(function(c){
+        var b=c.verdict==='real'?'<span class="badge real">REAL</span>':
+              c.verdict==='not-found'?'<span class="badge fake">NOT FOUND</span>':
+              c.verdict==='mismatch'?'<span class="badge mis">NAME MISMATCH</span>':
+              '<span class="badge mis">'+c.verdict.toUpperCase()+'</span>';
+        var m=c.verdict==='real'?(c.case_name?'<a href="'+(c.url||'#')+'" target="_blank" rel="noopener">'+c.case_name+'</a>':'exists in court records'):
+              c.verdict==='not-found'?'No such case — likely hallucinated.':
+              c.verdict==='mismatch'?'Resolves to <strong>'+c.case_name+'</strong>, not “'+(c.case_name_in_text||'')+'”.':
+              (c.note||'');
+        return '<div class="row">'+b+'<div><div class="c">'+c.citation+'</div><div class="m">'+m+'</div></div></div>';
+      }).join('');
+  }catch(e){out.textContent='Error: '+e.message;}
+}
+</script>
+</body>
+</html>

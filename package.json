@@ -1,0 +1,20 @@
+{
+  "name": "legalcite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LegalCite — verify legal case citations against real court records (CourtListener) and flag hallucinated/fake cites. REST API + MCP server.",
+  "license": "UNLICENSED",
+  "bin": { "legalcite-mcp": "mcp/server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "redis": "^4.7.0",
+    "stripe": "^16.0.0",
+    "zod": "^3.23.0"
+  },
+  "scripts": {
+    "smoke": "node -e \"require('./lib/verify').verifyCitations(process.argv[1]||'Roe v. Wade, 410 U.S. 113, and fake 999 U.S. 9999').then(r=>console.log(JSON.stringify(r.summary),'\\n',r.citations.map(c=>c.verdict+': '+c.citation).join('\\n'))).catch(e=>{console.error(e.message);process.exit(1)})\"",
+    "setup:stripe": "node scripts/setup-stripe-product.js",
+    "mcp": "node mcp/server.js"
+  }
+}

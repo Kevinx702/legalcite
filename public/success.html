@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LegalCite — you're subscribed</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:600px;margin:8vh auto;padding:0 20px;color:#10203a}code{background:#eef1f6;padding:6px 10px;border-radius:6px;display:inline-block;word-break:break-all}a{color:#11489c}</style></head>
+<body>
+<h1>You're on Pro 🎉</h1>
+<p>Your LegalCite API key (save it now — shown once):</p>
+<p><code id="key">loading…</code></p>
+<p>Use it via the <code>X-API-Key</code> header on <code>/api/verify</code>, or set <code>LEGALCITE_API_KEY</code> in your MCP config.</p>
+<p><a href="/docs.html">Docs</a> · <a href="/">Home</a></p>
+<script>
+const sid = new URLSearchParams(location.search).get('session_id');
+(async()=>{ const el=document.getElementById('key');
+  if(!sid){el.textContent='No session id.';return;}
+  try{ const r=await fetch('/api/key?session_id='+encodeURIComponent(sid)); const d=await r.json();
+    el.textContent = d.api_key || (d.detail||'Key not ready — check your email or contact support.');
+  }catch(e){ el.textContent='Error retrieving key.'; }
+})();
+</script>
+</body></html>

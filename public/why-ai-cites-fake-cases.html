@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why AI invents fake case law — and how to catch it | LegalCite</title>
+<meta name="description" content="Generative AI hallucinates legal citations: real-looking case names and reporter numbers for cases that don't exist. Why it happens, the sanctions that followed, and how to verify every cite automatically.">
+<link rel="canonical" href="https://legalcite-one.vercel.app/why-ai-cites-fake-cases.html">
+<style>
+  body{font:17px/1.7 system-ui,-apple-system,sans-serif;margin:0;color:#10203a;background:#fff}
+  .wrap{max-width:720px;margin:0 auto;padding:0 22px}
+  header{padding:52px 0 8px}h1{font-size:2rem;line-height:1.15;margin:0 0 10px}
+  .mut{color:#54627a}a{color:#11489c}
+  h2{font-size:1.35rem;margin:30px 0 8px}
+  code{background:#eef1f6;padding:2px 6px;border-radius:5px;font-size:.92em}
+  .cta{display:inline-block;background:#11489c;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:9px;margin:18px 0}
+  blockquote{border-left:3px solid #11489c;margin:16px 0;padding:4px 16px;color:#3a4860}
+  footer{padding:34px 0 60px;color:#54627a;font-size:.9rem;border-top:1px solid #e3e8f0;margin-top:36px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Why AI invents fake case law — and how to catch it","about":"AI-hallucinated legal citations","publisher":{"@type":"Organization","name":"LegalCite"},"mainEntityOfPage":"https://legalcite-one.vercel.app/why-ai-cites-fake-cases.html"}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Why AI invents fake case law — and how to catch it</h1>
+  <p class="mut">A language model doesn't look anything up. When you ask it for supporting authority, it predicts text that <em>looks</em> like a citation — a plausible case name, a real-format reporter number — without any guarantee the case exists.</p>
+</header>
+
+<h2>The failure mode</h2>
+<p>An LLM generating <em>Smith v. Jones</em>, 999 U.S. 9999 (2050) is doing exactly what it was trained to do: produce statistically likely tokens. "United States Reports" citations follow a rigid <code>volume U.S. page</code> shape, so the model fills the slots convincingly. The result is a citation that passes a human eye but points to nothing. Worse, it often pairs a <strong>real</strong> reporter slot with the <strong>wrong</strong> case name — a "mismatch" that's even harder to spot.</p>
+
+<h2>Why it reached the courts</h2>
+<p>Lawyers who filed AI-drafted briefs without checking the authority have been <strong>sanctioned</strong> when opposing counsel and judges discovered the cited cases didn't exist. The cost isn't just embarrassment: it's professional discipline, lost cases, and malpractice exposure. And it scales badly — a single brief can carry dozens of citations, and checking each by hand against a database is exactly the kind of work people use AI to avoid.</p>
+
+<blockquote>The fix isn't "trust the model less." It's to verify every citation against real court records, automatically, in the drafting loop.</blockquote>
+
+<h2>How verification works</h2>
+<p>Real U.S. opinions are public. CourtListener (run by the non-profit Free Law Project) holds millions of them, addressable by citation. LegalCite reads your text, detects every citation by its reporter pattern, and resolves each against those records:</p>
+<ul>
+  <li><strong>real</strong> — the case exists, and the name in your draft matches.</li>
+  <li><strong>not-found</strong> — no such case. Almost always a hallucination; don't rely on it.</li>
+  <li><strong>name-mismatch</strong> — the citation is real, but your draft attaches the wrong case name to it.</li>
+</ul>
+<p>There is no fabrication path: if a citation can't be resolved, LegalCite says so — it never invents a match.</p>
+
+<h2>Put it in the loop</h2>
+<p>LegalCite is a REST API and an <a href="/docs.html">MCP server</a>. Agents call <code>verify_citations(text)</code> on any draft before relying on it; drafting tools call <code>/api/verify</code> on every paragraph. Free tier is 20 checks/day, no signup.</p>
+<a class="cta" href="/#try">Check a citation now →</a>
+
+<p class="mut" style="font-size:.92rem">LegalCite verifies whether a citation exists in public court records and returns its metadata. It does not assess legal correctness, holdings, or good-law status, and is not legal advice.</p>
+
+<footer><a href="/">Home</a> · <a href="/docs.html">Docs</a> · <a href="/pricing.html">Pricing</a> · data from <a href="https://www.courtlistener.com">CourtListener</a></footer>
+</div>
+</body>
+</html>
