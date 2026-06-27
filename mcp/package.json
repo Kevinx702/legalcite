@@ -1,7 +1,7 @@
 {
   "name": "legalcite-mcp",
   "version": "0.1.0",
-  "description": "MCP server that verifies legal case citations against real court records (CourtListener) and flags hallucinated/fake or misattributed cites — so AI agents stop citing cases that don't exist.",
+  "description": "MCP server that verifies legal case citations against real court records (CourtListener) and flags hallucinated/fake or misattributed cites \u2014 so AI agents stop citing cases that don't exist.",
   "license": "MIT",
   "type": "commonjs",
   "bin": {
@@ -38,5 +38,6 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"
-  }
+  },
+  "mcpName": "io.github.Kevinx702/legalcite"
 }
